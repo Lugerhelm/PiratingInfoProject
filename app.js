@@ -2,27 +2,40 @@
 class PopupManager {
     constructor() {
         this.desktop = document.getElementById('video-container') || document.getElementById('desktop');
-        this.windowCount = 0;
+        this.windowCount = 0; // Total windows created so far
+        this.activeWindows = 0; // Currently visible windows
         this.highestZ = 100;
+        
         this.config = {
-            maxWindows: 26, 
-            // Updated to 1-10 as per your folder description
+            maxWindows: 26, // STRICT LIMIT
             imageFolder: ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '8.jpg', '9.jpg', '10.jpg'],
             firstImage: 'ESIMENE.jpg',
+            bgImage: 'ESSA LEHT.jpg',
             initialDelay: 3000 
         };
+
+        this.preloadImages();
 
         if (this.desktop) {
             setTimeout(() => {
                 this.createWindow();
             }, this.config.initialDelay);
-        } else {
-            console.error("Could not find a container div!");
         }
     }
 
+    preloadImages() {
+        const allImages = [this.config.bgImage, this.config.firstImage, ...this.config.imageFolder];
+        allImages.forEach(src => {
+            const img = new Image();
+            img.src = `images/${src}`;
+        });
+        console.log("Preloading started. Limit set to 26 popups.");
+    }
+
     createWindow() {
-        if (this.config.maxWindows !== null && this.windowCount >= this.config.maxWindows) {
+        // Global check: stop if we have reached the 26-popup limit
+        if (this.windowCount >= this.config.maxWindows) {
+            console.log("Max popup limit (26) reached.");
             return;
         }
 
@@ -33,18 +46,16 @@ class PopupManager {
         win.className = 'popup-window';
         win.style.zIndex = this.highestZ;
 
+        // Randomized positioning
         const posX = Math.random() * (window.innerWidth - 500);
         const posY = Math.random() * (window.innerHeight - 400);
         win.style.left = Math.max(0, posX) + "px";
         win.style.top = Math.max(0, posY) + "px";
 
-        // LOGIC: Use ESIMENE.png only for the first window, otherwise pick random 1-10
-        let currentImg;
-        if (this.windowCount === 1) {
-            currentImg = this.config.firstImage;
-        } else {
-            currentImg = this.config.imageFolder[Math.floor(Math.random() * this.config.imageFolder.length)];
-        }
+        // Logic: First window gets ESIMENE.jpg, others get 1-10.jpg
+        let currentImg = (this.windowCount === 1) 
+            ? this.config.firstImage 
+            : this.config.imageFolder[Math.floor(Math.random() * this.config.imageFolder.length)];
 
         win.innerHTML = `
             <div class="title-bar">
@@ -68,7 +79,8 @@ class PopupManager {
         closeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             win.remove();
-            // Spawns two more windows when one is closed
+            
+            // On close, try to spawn 2 new windows, but respect the 26 limit
             this.createWindow(); 
             this.createWindow(); 
         });
