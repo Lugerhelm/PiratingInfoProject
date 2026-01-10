@@ -1,20 +1,18 @@
 // app.js
 class PopupManager {
     constructor() {
-        // Updated to search for either #video-container or #desktop
         this.desktop = document.getElementById('video-container') || document.getElementById('desktop');
         this.windowCount = 0;
         this.highestZ = 100;
         this.config = {
-            maxWindows: 20, 
-            imageFolder: ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png'],
-            initialDelay: 3000 // 3 seconds in milliseconds
+            maxWindows: 26, 
+            // Updated to 1-10 as per your folder description
+            imageFolder: ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '8.jpg', '9.jpg', '10.jpg'],
+            firstImage: 'ESIMENE.jpg',
+            initialDelay: 3000 
         };
 
-        console.log("PopupManager Initialized. Waiting 3 seconds...");
-
         if (this.desktop) {
-            // WAIT 3 SECONDS BEFORE OPENING THE FIRST WINDOW
             setTimeout(() => {
                 this.createWindow();
             }, this.config.initialDelay);
@@ -35,13 +33,18 @@ class PopupManager {
         win.className = 'popup-window';
         win.style.zIndex = this.highestZ;
 
-        // Positioning logic
         const posX = Math.random() * (window.innerWidth - 500);
         const posY = Math.random() * (window.innerHeight - 400);
         win.style.left = Math.max(0, posX) + "px";
         win.style.top = Math.max(0, posY) + "px";
 
-        const randomImg = this.config.imageFolder[Math.floor(Math.random() * this.config.imageFolder.length)];
+        // LOGIC: Use ESIMENE.png only for the first window, otherwise pick random 1-10
+        let currentImg;
+        if (this.windowCount === 1) {
+            currentImg = this.config.firstImage;
+        } else {
+            currentImg = this.config.imageFolder[Math.floor(Math.random() * this.config.imageFolder.length)];
+        }
 
         win.innerHTML = `
             <div class="title-bar">
@@ -52,7 +55,7 @@ class PopupManager {
                 </div>
             </div>
             <div class="content-area">
-                <img src="images/${randomImg}" alt="Popup Content">
+                <img src="images/${currentImg}" alt="Popup Content">
             </div>
         `;
 
@@ -65,7 +68,7 @@ class PopupManager {
         closeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             win.remove();
-            // Optional: You can add a small delay here too if you want them to chain
+            // Spawns two more windows when one is closed
             this.createWindow(); 
             this.createWindow(); 
         });
@@ -74,5 +77,4 @@ class PopupManager {
     }
 }
 
-// Start the script
 new PopupManager();
